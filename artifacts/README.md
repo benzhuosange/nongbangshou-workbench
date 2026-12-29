@@ -9,6 +9,21 @@
 | `UHF-G-patched-print-bridge.apk` | 6,428,973 | `CFDF205E2611BCB2294C34D24B9EC1AD23444C1BBE2F7C15723D01D22D825616` |
 | `rfidprint-source-v1.3.1.zip` | 59,180 | `9B9059593AA618E3C364D4E99AF9F752F62FF4311D03BCF35D69BC875D972A19` |
 
+原版农帮首 APK 为 31,963,254 字节，超过 GitHub 网页单文件 25 MB 上传上限，因此在仓库里按顺序存为两个等长分片：
+
+| 分片 | 大小（字节） | SHA-256 |
+|---|---:|---|
+| `nongbangshou-v0.3.1-original.apk.part001` | 15,981,627 | `A739421B6802FBFC4569DE82FADEF1095BC139CDA91523D298B33CEA64BA858B` |
+| `nongbangshou-v0.3.1-original.apk.part002` | 15,981,627 | `3124827E5CBC35518BF82DA3CA735649AFE05D0C8E46B8578C9D65366A5078C8` |
+
+工作台 `ensure_artifact` 读取 `catalog.json` 的 `parts` 字段，自动逐片校验并顺序拼接成原 APK，再验证总 SHA-256，调用方不需要手工合并。手工还原可用 Windows 命令：
+
+```bat
+copy /b nongbangshou-v0.3.1-original.apk.part001+nongbangshou-v0.3.1-original.apk.part002 nongbangshou-v0.3.1-original.apk
+```
+
+推荐直接使用工作台自动拼接；手动还原后应核对总 SHA-256。
+
 ## 文件说明
 
 - **农帮首原版基线**：来自手持机已安装应用的原占位导出留存，保留原包名、签名与功能。
