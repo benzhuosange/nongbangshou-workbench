@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>农帮首安装包工作台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="ambient a"></div><div class="ambient b"></div>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">农</div>
+      <div>
+        <h1>农帮首安装包工作台</h1>
+        <p>安装包管理 · 设备部署 · 可插拔扩展</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="chip-adb" class="chip">ADB 检测中…</span>
+      <span id="chip-mock" class="chip">模拟接口检测中…</span>
+      <a id="repo-link" class="ghost-link" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero card">
+      <div>
+        <span class="eyebrow">DEVICE FIRST</span>
+        <h2>选设备 → 选安装包或扩展 → 部署</h2>
+        <p>所有下载先校验 SHA-256；APK 安装、卸载、日志抓取均通过本机 ADB 完成。扩展从仓库清单读取，工作台本身不需要为每个插件改代码。</p>
+      </div>
+      <div class="device-box">
+        <label for="device">当前手持机</label>
+        <div class="row">
+          <select id="device"><option value="">正在读取设备…</option></select>
+          <button id="btn-devices" class="btn secondary">刷新设备</button>
+        </div>
+        <div id="device-meta" class="meta">请用 USB 连接手持机并开启 USB 调试。</div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="功能分区">
+      <button class="tab active" data-tab="packages">安装包</button>
+      <button class="tab" data-tab="plugins">扩展插件 <span id="plugin-count" class="badge">0</span></button>
+      <button class="tab" data-tab="service">模拟接口</button>
+      <button class="tab" data-tab="settings">设置</button>
+    </nav>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <section id="tab-packages" class="panel active">
+      <div class="section-head"><div><h2>仓库安装包</h2><p id="catalog-source">正在读取 catalog.json…</p></div><button id="btn-refresh-catalog" class="btn ghost">从仓库刷新清单</button></div>
+      <div id="packages" class="grid"></div>
+    </section>
+
+    <section id="tab-plugins" class="panel">
+      <div class="section-head"><div><h2>扩展插件</h2><p>插件清单声明要安装的 APK、校验值和服务；安装逻辑由工作台统一执行。</p></div></div>
+      <div id="plugins" class="grid"></div>
+      <div id="deploy-result" class="card result hidden"></div>
+    </section>
+
+    <section id="tab-service" class="panel">
+      <div class="section-head"><div><h2>模拟第三方接口</h2><p>完整链路联调：手持机 → <code>POST /api/tag</code> → 工作台本地模拟服务 → 打印助手。真实上线时在 App「设置」改为真实接口即可。</p></div></div>
+      <div class="grid two">
+        <div class="card inset">
+          <h3>服务控制</h3>
+          <p class="meta">默认端口 <code id="mock-port-label">18080</code>。运行状态会同步到顶部状态条。</p>
+          <div class="row wrap">
+            <button id="btn-mock-start" class="btn primary">启动模拟接口</button>
+            <button id="btn-mock-stop" class="btn secondary">停止</button>
+            <button id="btn-mock-log" class="btn ghost">刷新日志</button>
+          </div>
+          <p class="hint">使用默认 App 地址时，还要在部署扩展或 USB 调试时建立反向代理：<code>adb reverse tcp:18080 tcp:18080</code>。也可把 App 接口地址改成电脑局域网 IP，见 README。</p>
+        </div>
+        <div class="card inset">
+          <h3>接口契约</h3>
+          <pre>POST /api/tag
+{"epc":"6180000000018888","device":"BX6100-RFID","timestamp":…}
+
+{"code":0,"data":{"title":"白脏标签","qr":"…",
+ "fields":[{"label":"客户名","value":"…"}]}}</pre>
+        </div>
+      </div>
+      <div class="card inset"><h3>最近日志 <span class="meta">（工作台启动的进程）</span></h3><pre id="mock-log">点击「刷新日志」读取。</pre></div>
+    </section>
+
+    <section id="tab-settings" class="panel">
+      <div class="card inset">
+        <h2>工作台设置</h2>
+        <p class="meta">配置保存在 <code id="data-dir">—</code>，不写入仓库。</p>
+        <div class="form-grid">
+          <label>ADB 路径 <span>留空则自动查找 PATH、常见安装目录及 tools/adb.exe</span><input id="set-adb" placeholder="C:\platform-tools\adb.exe"></label>
+          <label>GitHub 仓库 <span>owner/repo</span><input id="set-repo"></label>
+          <label>分支 / Ref<input id="set-branch"></label>
+          <label>模拟接口端口<input id="set-port" type="number" min="1" max="65535"></label>
+          <label class="checkline"><input id="set-mirror" type="checkbox"> 下载失败时使用镜像前缀</label>
+          <label>镜像前缀<input id="set-mirror-prefix" placeholder="https://gh-proxy.com/"></label>
+        </div>
+        <div class="row"><button id="btn-save-config" class="btn primary">保存设置</button><span id="version-label" class="meta"></span></div>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>部署须知</h2>
+      <ul>
+        <li><b>原版基线不改动：</b>「农帮首 v0.3.1（原版）」保持原包名、原签名、原功能，可作为独立基线安装。</li>
+        <li><b>RFID 扩展：</b>打印助手是独立应用；改装 UHF-G 负责后台读卡、按住扫描、松开即停、一轮只回传一枚，并优先取本轮 RSSI 最强的最近耳标。其余标签不会显示或送打。</li>
+        <li><b>签名替换：</b>改装 UHF-G 使用工作台自有测试证书。首次覆盖原厂版本会卸载旧版，原 UHF-G 的本地盘点记录会清空；随后重新安装即可保留数据。</li>
+        <li><b>当天去重：</b>同一 EPC 每日本机只自动打印一次，06:00 后重新计数；界面「补打」不受限制。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>农帮首安装包工作台 <span id="footer-version"></span> · 本地运行 · 不收集、不上传设备数据</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
