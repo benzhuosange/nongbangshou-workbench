@@ -12,20 +12,30 @@
       "category": "baseline",
       "package": "an.amorcloud.slaughter",
       "version": "0.3.2",
-      "description": "2026-12-29 官网发布页最新原版（versionCode 32，__UNI__E7709CF_1229140334.apk），保留厂商原签名与原功能。工作台会自动拼接两个分片并校验整包 SHA-256。注意：厂商签名与内置扩展版签名不同，不能直接互相覆盖。",
+      "description": "2026-12-29 官网发布页最新原版（versionCode 32，__UNI__E7709CF_1229140334.apk），保留厂商原签名与原功能。工作台会自动拼接两个8MB 8MB 分片并校验整包 SHA-256。注意：厂商签名与内置扩展版签名不同，不能直接互相覆盖。",
       "file": "artifacts/nongbangshou-v0.3.2-official-original.apk",
       "size": 31963254,
       "sha256": "FFC312619E1498258A7C665E01101E59F172E9225C90803FF044222B99A042BA",
       "parts": [
         {
           "file": "artifacts/nongbangshou-v0.3.2-official-original.apk.part001",
-          "size": 16777216,
-          "sha256": "11A65334A00D7CFA448578D63C5524D75F58BE3107BF0AB1B4F75151DA8DC2C0"
+          "size": 8000000,
+          "sha256": "D7AA16AF91CAC891C66EB5B94937FAB6F94EC4475E497D6E422CC38B4104C357"
         },
         {
           "file": "artifacts/nongbangshou-v0.3.2-official-original.apk.part002",
-          "size": 15186038,
-          "sha256": "F9701A2CD63FD42249A8D60895BD5DBE96330E13F5EDB19F0604225CCB37E8EA"
+          "size": 8000000,
+          "sha256": "AE53FAD72F3DB32409E0ADBF18DAB00213D5AE350C91790A14C3D036AF6DEB51"
+        },
+        {
+          "file": "artifacts/nongbangshou-v0.3.2-official-original.apk.part003",
+          "size": 8000000,
+          "sha256": "2D976B9E81242EC3B62AFE1011A05CFCEC3DCBE7CDD53B32149B142ACD406D87"
+        },
+        {
+          "file": "artifacts/nongbangshou-v0.3.2-official-original.apk.part004",
+          "size": 7963254,
+          "sha256": "A601A6AF2E9AA46AA135D23D61A6EB867BCEE14527D1E6D2DC0FC4601E826B04"
         }
       ]
     },
@@ -43,13 +53,28 @@
       "parts": [
         {
           "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part001",
-          "size": 16777216,
-          "sha256": "88E5705915B66CC6B02DC11F969C199558D9508C35DFD79191C5064F8F600316"
+          "size": 8000000,
+          "sha256": "3902C64009A932D51C92A66F78AE29CBC33BF9714D9B0980DDCCA97D18504D11"
         },
         {
           "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part002",
-          "size": 15677616,
-          "sha256": "1212FDAED0099A109F87A8C4B22F424781839991ADA8E001D357C5AB00CA573E"
+          "size": 8000000,
+          "sha256": "93CC77EECFF062609FC9E85BB344A2B22A34DB0B2029E3FF9B6CEF265287E79A"
+        },
+        {
+          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part003",
+          "size": 8000000,
+          "sha256": "A9385D15949837EC7CEF58BF093FE382B6DA5A2C38D9E15FDCF8C95DAC5D2C29"
+        },
+        {
+          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part004",
+          "size": 8000000,
+          "sha256": "5C318D285815DA1288648636BD03625020592A35D6770707D9FA8EC38F63953F"
+        },
+        {
+          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part005",
+          "size": 454832,
+          "sha256": "D26222ECDBC9D75CCE5688A7F4A93F317ACDCAAD0C04F1413BEDEAA72DD74178"
         }
       ]
     },

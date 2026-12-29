@@ -24,7 +24,7 @@
 | `Nongbangshou-v0.3.2-official-Extensions.apk`（仓库分片分发） | 32,454,832 B | `A2C1B4F851D5CB283424BA84475A7A9B03AA9A4681330D65CA74B6D7D8332E82` | **内置扩展宿主改造版**（`nbs-release` 签名） |
 | `rfid-ear-tag-print-v1.0.1.zip` | 见 `modules/index.json` | 见 `modules/index.json` | App 内「扩展插件」在线下载的模块包 |
 
-> GitHub 网页上传单文件限制 25MiB，上述 30MB 级 APK 在 `artifacts/` 中以 `.part001` / `.part002` 两个分片保存。工作台下载或本地读取时会逐片校验 SHA-256 并自动拼接，使用者拿到的始终是完整 APK。
+> GitHub 网页上传单文件限制 25MiB，上述 30MB 级 APK 在 `artifacts/` 中以 `.part001` / `.part002` 四个 8MB 分片保存。工作台下载或本地读取时会逐片校验 SHA-256 并自动拼接，使用者拿到的始终是完整 APK。
 
 ---
 
