@@ -52,6 +52,30 @@
       "size": 6428973,
       "sha256": "CFDF205E2611BCB2294C34D24B9EC1AD23444C1BBE2F7C15723D01D22D825616",
       "uninstall_first": true
+    },
+    {
+      "id": "nongbangshou-extensions",
+      "name": "农帮首内置扩展版（含耳标打印插件中心）",
+      "category": "extension",
+      "package": "an.amorcloud.slaughter",
+      "version": "0.3.1-native-host",
+      "description": "在农帮首主界面直接加入「扩展插件」入口：搜索公开模块仓库、下载校验安装 RFID 耳标模块，扫描耳标取数并蓝牙打印。使用独立签名，替换原版需先卸载旧版（会清除农帮首本地数据）。",
+      "file": "artifacts/Nongbangshou-Extensions-v0.3.1.apk",
+      "size": 32277547,
+      "sha256": "6E630F318E748EEEFEC218E096E7D5022C7B8551546CC24A15968B38BC1C63E4",
+      "uninstall_first": true,
+      "parts": [
+        {
+          "file": "artifacts/Nongbangshou-Extensions-v0.3.1.apk.part001",
+          "size": 16777216,
+          "sha256": "31524F805AE7EF1E10B56290A919FE90AFA622663CF9E438B2FE4305BA722611"
+        },
+        {
+          "file": "artifacts/Nongbangshou-Extensions-v0.3.1.apk.part002",
+          "size": 15500331,
+          "sha256": "57AE66F184E661EB715A42D5C5AFCCC24690C0B4A1370A2DE43BEAB68AF438DE"
+        }
+      ]
     }
   ],
   "plugins": [
@@ -62,6 +86,15 @@
       "manifest": "plugins/rfid-print/plugin.json",
       "description": "在安装包工作台上增加『读卡 → 第三方取数 → 耳标标签打印』能力。",
       "installs": ["com.weida.rfidprint", "com.pda.uhf_g"],
+      "service": "mock-api"
+    },
+    {
+      "id": "rfid-native",
+      "name": "农帮首内置扩展插件（单 APK）",
+      "version": "0.3.1-native-host",
+      "manifest": "plugins/rfid-native/plugin.json",
+      "description": "只需安装一个农帮首改造包，主界面点「扩展插件」在线安装耳标打印模块后扫码打印。",
+      "installs": ["an.amorcloud.slaughter"],
       "service": "mock-api"
     }
   ]
