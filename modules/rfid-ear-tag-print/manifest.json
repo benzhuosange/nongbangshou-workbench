@@ -2,10 +2,16 @@
   "schema": 1,
   "id": "rfid-ear-tag-print",
   "name": "RFID 耳标取号打印",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "rfid-print",
-  "description": "在农帮首扩展插件内读取 UHF 耳标，以 EPC 为键查询业务接口并生成红脏/白脏耳标标签，通过德佟 DT5150 蓝牙打印。",
-  "capabilities": ["uhf.inventory", "http.post", "bluetooth.lpapi", "label.print", "ledger.daily"],
+  "description": "在农帮首扩展插件内读取 UHF 耳标（按住扳机单枚），以 EPC 为键查询业务接口并生成红脏/白脏耳标标签，通过德佟 DT5150 蓝牙打印；支持指定耳标号测试。",
+  "capabilities": [
+    "uhf.inventory",
+    "http.post",
+    "bluetooth.lpapi",
+    "label.print",
+    "ledger.daily"
+  ],
   "defaults": {
     "apiMethod": "POST",
     "apiUrl": "http://192.168.1.7:18080/api/tag",
