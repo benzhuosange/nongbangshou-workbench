@@ -156,14 +156,15 @@ Content-Type: application/json
 │  └─ README.md
 ├─ mock_api/server.py               # 第三方接口演示服务
 ├─ artifacts/
-│  ├─ nongbangshou-v0.3.1-original.apk
+│  ├─ nongbangshou-v0.3.1-original.apk.part001  # 原版基线 APK（前半）
+│  ├─ nongbangshou-v0.3.1-original.apk.part002  # 原版基线 APK（后半）
 │  ├─ RFIDPrint-v1.3.1.apk
 │  ├─ UHF-G-patched-print-bridge.apk
 │  └─ rfidprint-source-v1.3.1.zip   # 打印助手与 UHF 补丁源码
 └─ docs/ARCHITECTURE.md
 ```
 
-所有产物的 SHA-256 都以 `catalog.json` 与扩展清单为准。源码压缩包不包含签名私钥、厂商 SDK JAR 及完整 OEM 反编译工程。
+所有产物的 SHA-256 都以 `catalog.json` 与扩展清单为准。原版农帮首 APK 为 31,963,254 字节，超过 GitHub 网页上传单文件 25 MiB 的限制，因此仓库保存两个分片；工作台会优先使用仓库自带的本地分片，逐片校验 SHA-256 后拼接，并对完整 APK 再校验一次，随后写入本地缓存。首次从公开仓库拉取索引时使用工作台内置的镜像回退，安装阶段选用本地分片即可离线完成；手工合并命令见 [产物清单](artifacts/README.md)。源码压缩包不包含签名私钥、厂商 SDK JAR 及完整 OEM 反编译工程。
 
 ## 已验证范围
 
