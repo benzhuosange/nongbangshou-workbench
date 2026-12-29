@@ -19,13 +19,28 @@
       "parts": [
         {
           "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part001",
-          "size": 16777216,
-          "sha256": "88E5705915B66CC6B02DC11F969C199558D9508C35DFD79191C5064F8F600316"
+          "size": 8000000,
+          "sha256": "3902C64009A932D51C92A66F78AE29CBC33BF9714D9B0980DDCCA97D18504D11"
         },
         {
           "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part002",
-          "size": 15677616,
-          "sha256": "1212FDAED0099A109F87A8C4B22F424781839991ADA8E001D357C5AB00CA573E"
+          "size": 8000000,
+          "sha256": "93CC77EECFF062609FC9E85BB344A2B22A34DB0B2029E3FF9B6CEF265287E79A"
+        },
+        {
+          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part003",
+          "size": 8000000,
+          "sha256": "A9385D15949837EC7CEF58BF093FE382B6DA5A2C38D9E15FDCF8C95DAC5D2C29"
+        },
+        {
+          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part004",
+          "size": 8000000,
+          "sha256": "5C318D285815DA1288648636BD03625020592A35D6770707D9FA8EC38F63953F"
+        },
+        {
+          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part005",
+          "size": 454832,
+          "sha256": "D26222ECDBC9D75CCE5688A7F4A93F317ACDCAAD0C04F1413BEDEAA72DD74178"
         }
       ]
     }
@@ -43,7 +58,7 @@
   ],
   "workflow": [
     "若手机上是厂商原签名的农帮首，先确认签名不同需卸载重装（清空 App 私有登录态，外置 /sdcard/Android/data 建议先备份）；若已是本仓库 nbs-release 签名的扩展版，直接覆盖安装保留数据",
-    "工作台自动下载两个分片并在本地校验拼接为 Nongbangshou-v0.3.2-official-Extensions.apk（SHA-256 A2C1B4F8…D8332E82）后安装",
+    "工作台自动下载5 个 8MB 分片并在本地校验拼接为 Nongbangshou-v0.3.2-official-Extensions.apk（SHA-256 A2C1B4F8…D8332E82）后安装",
     "打开农帮首并允许定位、附近蓝牙设备权限，在主界面右上角点原生蓝色「扩展插件」按钮",
     "在插件页确认仓库 benzhuosange/nongbangshou-workbench 并点「搜索仓库」，安装「RFID 耳标取号打印 v1.0.1」模块",
     "保存接口地址（演示默认 http://192.168.1.7:18080/api/tag），连接 DT5150（默认 MAC 28:D4:1E:9A:B8:54），按住扳机扫耳标（一次按住只取一枚）或点「用此耳标号取数并打印」测试"
