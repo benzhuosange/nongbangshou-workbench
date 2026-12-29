@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "name": "农帮首安装包工作台",
+  "version": "1.0.0",
+  "repo": "benzhuosange/nongbangshou-workbench",
+  "branch": "main",
+  "updated": "2026-12-29",
+  "packages": [
+    {
+      "id": "nongbangshou-base",
+      "name": "农帮首 v0.3.1（原版基线）",
+      "category": "baseline",
+      "package": "an.amorcloud.slaughter",
+      "version": "0.3.1",
+      "description": "仓库留存的原版农帮首手持机安装包。保持原包名、原签名与原功能，可作为独立基线部署。",
+      "file": "artifacts/nongbangshou-v0.3.1-original.apk",
+      "size": 31963254,
+      "sha256": "D5FF645D3AABBCAF6F7515D23C12C90D5D1FB71F216816BF46CF627009715C42"
+    },
+    {
+      "id": "rfid-print-assistant",
+      "name": "RFID 打印助手",
+      "category": "extension",
+      "package": "com.weida.rfidprint",
+      "version": "1.3.1",
+      "description": "接收 UHF 回传的 EPC，调用第三方接口取字段，按可编辑模板排版并驱动德佟 DT5150 蓝牙打印。支持每日去重、手动补打。",
+      "file": "artifacts/RFIDPrint-v1.3.1.apk",
+      "size": 242145,
+      "sha256": "1DFE21611FB6824BE16FDA140629989904E0418C00DED09DB8E4CBB5470812EB",
+      "requires": []
+    },
+    {
+      "id": "uhf-g-bridge",
+      "name": "UHF-G 后台桥接版",
+      "category": "extension",
+      "package": "com.pda.uhf_g",
+      "version": "3.6-bridge-rssi",
+      "description": "保留手动多标签盘点的后台读卡引擎：扳机按住扫描、松开即停；每轮只保留最近耳标并定向回传打印助手。使用自有测试签名，首次替换原厂版会卸载旧版。",
+      "file": "artifacts/UHF-G-patched-print-bridge.apk",
+      "size": 6428973,
+      "sha256": "CFDF205E2611BCB2294C34D24B9EC1AD23444C1BBE2F7C15723D01D22D825616",
+      "uninstall_first": true
+    }
+  ],
+  "plugins": [
+    {
+      "id": "rfid-print",
+      "name": "RFID 耳标取号打印扩展",
+      "version": "1.3.1",
+      "manifest": "plugins/rfid-print/plugin.json",
+      "description": "在安装包工作台上增加『读卡 → 第三方取数 → 耳标标签打印』能力。",
+      "installs": ["com.weida.rfidprint", "com.pda.uhf_g"],
+      "service": "mock-api"
+    }
+  ]
+}
