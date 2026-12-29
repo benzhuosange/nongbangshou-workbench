@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.testdata/
+config.json
+.DS_Store
+Thumbs.db
+workbench/data/
+requests.log
