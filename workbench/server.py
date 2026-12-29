@@ -288,6 +288,62 @@ def ensure_artifact(entry: dict) -> Path:
     cached.parent.mkdir(parents=True, exist_ok=True)
     if cached.is_file() and sha256_file(cached).lower() == entry["sha256"].lower():
         return cached
+    parts = entry.get("parts") or []
+    if parts:
+        # 浏览器上传单文件有 25 MB 上限，大 APK 在仓库中分成若干片。
+        # 每片先独立校验，再顺序拼接到缓存里的完整 APK；完整文件仍按清单总 SHA-256 校验。
+        assembled = cached.with_suffix(cached.suffix + ".assembled")
+        try:
+            with assembled.open("wb") as out:
+                for part in parts:
+                    prel = part.get("file", "")
+                    if not prel.startswith("artifacts/") or ".." in Path(prel).parts:
+                        raise WorkbenchError("清单里的分片路径不合法：" + prel)
+                    pcached = CACHE_DIR / prel
+                    pcached.parent.mkdir(parents=True, exist_ok=True)
+                    psha = str(part.get("sha256", "")).lower()
+                    psize = int(part.get("size", 0) or 0)
+                    reusable = False
+                    if pcached.is_file() and psha and sha256_file(pcached).lower() == psha:
+                        reusable = (not psize) or pcached.stat().st_size == psize
+                    if not reusable:
+                        errors = []
+                        for base in remote_candidates(prel):
+                            tmp = pcached.with_suffix(pcached.suffix + ".part")
+                            try:
+                                req = urllib.request.Request(base, headers={"User-Agent": "NongbangshouWorkbench/" + VERSION})
+                                with urllib.request.urlopen(req, timeout=30) as r, tmp.open("wb") as f:
+                                    while True:
+                                        chunk = r.read(1024 * 1024)
+                                        if not chunk:
+                                            break
+                                        f.write(chunk)
+                                verify_file(tmp, psha)
+                                if psize and tmp.stat().st_size != psize:
+                                    raise WorkbenchError(f"分片大小不符：期望 {psize}，实际 {tmp.stat().st_size}")
+                                tmp.replace(pcached)
+                                errors = []
+                                break
+                            except Exception as e:
+                                errors.append(f"{base} → {e}")
+                                try:
+                                    tmp.unlink()
+                                except OSError:
+                                    pass
+                        if errors:
+                            raise WorkbenchError("分片下载失败：" + prel + "\n" + "\n".join(errors))
+                    with pcached.open("rb") as src:
+                        shutil.copyfileobj(src, out, 1024 * 1024)
+            verify_file(assembled, entry["sha256"])
+            if entry.get("size") and assembled.stat().st_size != int(entry["size"]):
+                raise WorkbenchError("拼接后的 APK 大小不符，请重新下载分片")
+            assembled.replace(cached)
+            return cached
+        finally:
+            try:
+                assembled.unlink()
+            except OSError:
+                pass
     errors = []
     for base in remote_candidates(rel):
         tmp = cached.with_suffix(cached.suffix + ".part")
