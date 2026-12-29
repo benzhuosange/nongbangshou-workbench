@@ -1,48 +1,52 @@
 {
   "schema": 1,
   "id": "rfid-native",
-  "name": "农帮首内置扩展插件（耳标打印 · 推荐）",
-  "version": "1.0.1",
+  "name": "农帮首扩展（独立安装 · 耳标打印）",
+  "version": "1.1.0",
   "hostMinVersion": "1.0.0",
-  "description": "只装一个改造后的农帮首 APK（基于官网最新 v0.3.2 / versionCode 32），主界面右上角即有原生「扩展插件」按钮，仓库搜索、模块安装、耳标单枚读取、模拟测试与 DT5150 打印全部内置在一个 App 里，无需改装 UHF-G、也无需再装独立打印助手。",
+  "description": "基于官方 v0.3.2 的独立双开应用，包名 an.amorcloud.slaughter.ext，应用名“农帮首扩展”；不会卸载或覆盖官方农帮首。",
   "artifacts": [
     {
       "id": "nongbangshou-extensions",
-      "name": "农帮首 v0.3.2 内置扩展版",
-      "package": "an.amorcloud.slaughter",
-      "version": "0.3.2-official-native-host",
-      "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk",
-      "size": 32454832,
-      "sha256": "A2C1B4F851D5CB283424BA84475A7A9B03AA9A4681330D65CA74B6D7D8332E82",
-      "uninstall_first": true,
-      "launch": true,
+      "name": "农帮首扩展 v0.3.2（独立安装 · 推荐）",
+      "category": "extension",
+      "package": "an.amorcloud.slaughter.ext",
+      "version": "0.3.2-ext2",
+      "description": "与官方农帮首并存，不卸载、不覆盖官方包。官方业务保留；工作台新增同风格“扩展插件”模块，支持取数后编辑标题/4行字段/二维码、实时预览、确认打印、份数、补打和多套标签模板。",
+      "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk",
+      "size": 32508080,
+      "sha256": "3D15580E3E27D8DB8D9D575363146E791C85331023C392473391A0F865B69F5E",
+      "uninstall_first": false,
+      "dual_install": true,
+      "coexists_with": "an.amorcloud.slaughter",
       "parts": [
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part001",
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part001",
           "size": 8000000,
           "sha256": "3902C64009A932D51C92A66F78AE29CBC33BF9714D9B0980DDCCA97D18504D11"
         },
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part002",
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part002",
           "size": 8000000,
           "sha256": "93CC77EECFF062609FC9E85BB344A2B22A34DB0B2029E3FF9B6CEF265287E79A"
         },
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part003",
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part003",
           "size": 8000000,
           "sha256": "A9385D15949837EC7CEF58BF093FE382B6DA5A2C38D9E15FDCF8C95DAC5D2C29"
         },
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part004",
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part004",
           "size": 8000000,
-          "sha256": "5C318D285815DA1288648636BD03625020592A35D6770707D9FA8EC38F63953F"
+          "sha256": "BFE9375401F82CA1051B44DAAF1AB60005B70A18C71CCAADA0CE9A1F92352805"
         },
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part005",
-          "size": 454832,
-          "sha256": "D26222ECDBC9D75CCE5688A7F4A93F317ACDCAAD0C04F1413BEDEAA72DD74178"
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part005",
+          "size": 508080,
+          "sha256": "7E3D13059C002DF5BB72525209299429F06D3AC63CB41CA688CC6C7CB6BA0730"
         }
-      ]
+      ],
+      "launch": true
     }
   ],
   "services": [
@@ -53,19 +57,19 @@
       "health": "GET /health",
       "endpoint": "POST /api/tag",
       "adb_reverse": false,
-      "note": "局域网直连演示接口 http://192.168.1.7:18080/api/tag（手机与电脑在同一 Wi-Fi 即可直连，不依赖 USB 隧道；电脑 IP 不同时请在插件页修改接口地址）。"
+      "note": "演示接口默认 http://192.168.1.7:18080/api/tag；实际使用时在扩展 App 的设置页改成自己的取数接口，不依赖 USB 隧道。"
     }
   ],
   "workflow": [
-    "若手机上是厂商原签名的农帮首，先确认签名不同需卸载重装（清空 App 私有登录态，外置 /sdcard/Android/data 建议先备份）；若已是本仓库 nbs-release 签名的扩展版，直接覆盖安装保留数据",
-    "工作台自动下载5 个 8MB 分片并在本地校验拼接为 Nongbangshou-v0.3.2-official-Extensions.apk（SHA-256 A2C1B4F8…D8332E82）后安装",
-    "打开农帮首并允许定位、附近蓝牙设备权限，在主界面右上角点原生蓝色「扩展插件」按钮",
-    "在插件页确认仓库 benzhuosange/nongbangshou-workbench 并点「搜索仓库」，安装「RFID 耳标取号打印 v1.0.1」模块",
-    "保存接口地址（演示默认 http://192.168.1.7:18080/api/tag），连接 DT5150（默认 MAC 28:D4:1E:9A:B8:54），按住扳机扫耳标（一次按住只取一枚）或点「用此耳标号取数并打印」测试"
+    "工作台下载并逐片校验、拼接 APK；直接安装 an.amorcloud.slaughter.ext，不卸载官方 an.amorcloud.slaughter。",
+    "官方农帮首用于原账号和业务；打开“农帮首扩展”，首次进入按提示授予权限。",
+    "在工作台业务模块列表点击“扩展插件”→“模块仓库”→搜索并安装 RFID 耳标取号打印 v1.1.0。",
+    "设置接口与 DT5150 打印机；在标签模板页选择/编辑模板；首页输入 EPC 或按住扳机扫描，取数后编辑、预览，再点确认打印。"
   ],
   "notes": [
-    "本包以官方最新 v0.3.2（2026-12-29 发布，官网文件 __UNI__E7709CF_1229140334.apk）为母包做外科式 ZIP 改造：除 AndroidManifest.xml 与新增 classes4.dex 外，原包全部条目字节级一致（含 app-service.js、app-view.js、classes1-3.dex、all.js、resources.arsc）。",
-    "不要同时运行旧「RFID打印助手」或改装 UHF-G / 微打，避免争用 UHF 串口与蓝牙打印机。",
-    "按住扳机具有防连发锁：一次按住最多只取 RSSI 最强的一枚并停止盘点，松开扳机后才允许下一次。"
+    "官方原版与扩展版使用不同包名和签名，Android 会将它们视为两个独立应用，账号和私有数据也各自独立。",
+    "工作台入口只追加到官方 app-view.js；官方 Application、app-service.js、classes.dex/classes2.dex/classes3.dex、资源与 JS 运行库保持原字节。",
+    "自动打印默认关闭；取数后必须预览确认，避免误打。不要同时运行旧 RFID 打印助手争用同一台打印机。",
+    "GitHub 网页单文件上限 25MB，因此只上传 8MB 分片；工作台自动拼接并核对整包 SHA-256。"
   ]
 }
