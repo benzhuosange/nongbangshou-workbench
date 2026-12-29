@@ -1,36 +1,75 @@
-# 农帮首内置扩展宿主
+# 农帮首内置扩展宿主改造说明（NATIVE_HOST）
 
-## 交付形态
+## 1. 基线选择
 
-`an.amorcloud.slaughter` 原版 v0.3.1 的改造包，安装后在原应用界面出现蓝色浮动按钮「扩展插件」。点击进入原生插件页，在这里搜索仓库、安装模块、连接打印机和扫描耳标。RFID 打印能力不再要求另装两个独立辅助 App。
+官方发布页 `https://myb.amorcloud.cn/APK/xiazaiGeneral.jsp?APPName=nbs-slaughterRelease` 的后端接口 `POST https://myb.amorcloud.cn/sssystem/api/appFileApi.jsp`（请求体 JSON `{"APPName":"nbs-slaughterRelease"}`）在 2026-12-29 返回：
 
-## 模块仓库
+```json
+{
+  "code": 200,
+  "data": {
+    "version_name": "v0.3.2",
+    "version_code": "32",
+    "release_date": "2026-12-29",
+    "app_url_relative": "/images/attachment/000000000000000000/18_0_1967751086/__UNI__E7709CF_1229140334.apk",
+    "update_context": "1、代客下单、修刮优化开发"
+  }
+}
+```
 
-- 索引：`modules/index.json`
-- 模块：`rfid-ear-tag-print` v1.0.0
-- 归档：`modules/rfid-ear-tag-print/rfid-ear-tag-print-v1.0.0.zip`
-- 归档 SHA-256：`0d1488c7c1c2f918b9e9a466937e94cd9df20773c638cbb2e3297ae876656d9f`
+- 官方 APK 大小 `31,963,254` B，SHA-256 `FFC312619E1498258A7C665E01101E59F172E9225C90803FF044222B99A042BA`。
+- 该文件与手持机于 2026-12-29 15:03 自动/手动升级到的 `an.amorcloud.slaughter` v0.3.2 原包**逐字节相同**。早期仓库里的 v0.3.1 已被取代。
 
-宿主依次尝试 GitHub Raw、jsDelivr、gh-proxy 拉取索引及模块。下载后必须校验清单声明的 SHA-256，并验证 ZIP 内的 `manifest.json` id；安装目录为应用私有 `files/plugins/<id>`。模块是**声明式能力包**：清单和配置声明所需能力、默认参数及入口，RFID 驱动、HTTP 与德佟打印实现由宿主内嵌提供；当前不会在手机上执行任意模块原生代码。
+## 2. 为什么不能直接 `apktool d && apktool b`
 
-## 组件
+实测踩坑（均已定位根因）：
 
-1. `app-view.js` 末尾追加一个小型挂载器，显示「扩展插件」；优先通过 DCloud `plus.android.runtimeMainActivity().startActivity(...)` 直接打开原生页面，保留 `nbsplugin://open` 作为备用。
-2. `com.nongbang.plugins.PluginCenterActivity`：原生 Material-light 页面，搜索/下载/校验/安装/卸载模块；首次运行申请定位与 Android 12+ 附近设备权限。仅在模块已安装时启动打印服务和启用扫描。
-3. 内嵌 `com.weida.rfidprint.PrintService`：经德佟 LPAPI 操作 DT5150；业务接口取数、红脏/白脏标题、时间/客户/耳标/二维码/电话排版、每日 06:00 去重与补打沿用已验证实现。
-4. UHF：通过反射调用原农帮首 APK 自带的 `com.handheld.uhfr.UHFRManager` 和原机 JNI；屏幕按钮或硬件扳机 keyCode 133/134/137 触发，取本轮 RSSI 最强的第一枚 EPC 后停止，交给打印服务。
+1. **`NotADexFile` 报错**：`assets/39285EFA.dex` 是原包自带的加密文件（文件头 `CF 77 4C C7...`，v0.3.1/v0.3.2 都有），不是 Dalvik dex。默认 `apktool d` 会尝试反编译它并抛 `DexBackedDexFile$NotADexFile`。用 `apktool d -s`（保留原 dex 二进制不反编译）即可绕开。
+2. **启动 0.8 秒自杀（SIG:9）**：默认 `apktool b` 只打包 `smali*/` 与 `res/` 等白名单目录，**漏掉 `io/dcloud/all.js`、`io/dcloud/uni-app-service.js`、`io/dcloud/weexUniJs.js` 以及根目录下约 789 个非 `res` 文件**。启动时 DCloud `FeatureMgr`（`io.dcloud.p.i1.c`）通过 `DCloudAdapterUtil.getRuntimeJsPath()` 读运行时 JS 得到 `null`，`StringFactory.newStringFromBytes` 抛 NPE，`processEvent case 2` 直接调用 `Process.killProcess` 自杀。
+3. **结论**：采用**外科式 ZIP 构建**——不解包也不回编原包任何 dex、arsc、assets 或 so，只替换编译好的二进制 `AndroidManifest.xml`，并新增 `classes4.dex`。构建脚本内嵌逐条目 SHA/bytes 相等性断言。
 
-原始 `classes.dex/classes2.dex/classes3.dex`、原生库及 uni-app 业务包不改，只新增 `classes4.dex`。脚本 `patch_original.py` 可向 apktool `-s` 解码目录重放补丁。
+## 3. 原生入口为什么不用 `app-view.js` 注入
 
-## 构建与签名
+早期版本向 `assets/apps/__UNI__E7709CF/www/app-view.js` 追加 DOM 浮动按钮脚本，但在 v0.3.2 实测中主界面 WebView 未渲染出该 DOM 按钮（uni-app 视图生命周期/页面加载时机问题）。
 
-源码归档见 `artifacts/nongbangshou-native-host-source-v0.3.1.zip`。需要 JDK 17、Android build-tools 34、platform android-33、apktool 2.9.3、官方德佟 LPAPI Android JAR。Java 8 源/目标，D8 `--min-api 26`；APK 经 `zipalign -p 4`，使用项目独立 release 密钥签名 v2/v3。私钥、模拟器配置及厂商专有 SDK 不在仓库。
+现版改为**原生 Android 层注入**：
+- `NbsApplication extends io.dcloud.application.DCloudApplication`：`onCreate()` 先调用 `super.onCreate()` 保留全部 DCloud 初始化，然后注册 `ActivityLifecycleCallbacks`。
+- 在 Activity `onActivityStarted` / `onActivityResumed` 时延迟 0ms / 1.2s / 3.5s 幂等挂载一个原生 `Button`（文字「扩展插件」，蓝色圆角背景，尺寸约 92×36dp，`Gravity.TOP | Gravity.END`，`topMargin=112dp, rightMargin=8dp`，`tag="nbs_native_entry_button_v2"`）到该 Activity 的 `DecorView`。
+- 跳过包前缀 `com.nongbang.plugins.`、`com.weida.rfidprint.` 以及启动闪屏 `io.dcloud.PandoraEntry`，避免把按钮加到插件页自己身上。
+- 点击按钮用 `Intent.FLAG_ACTIVITY_REORDER_TO_FRONT` 拉起 `PluginCenterActivity`。
+- 因为按钮挂在原生窗口层，即使 WebView 正在白屏、未登录或加载慢，也一定能看到并点到。
 
-成品：`Nongbangshou-Extensions-v0.3.1.apk`。签名指纹 SHA-256 `20d92ff815e03def5a61473bbcf92a21e7b969765b77ca70395e5f698175e70c`。
+## 4. 插件中心（`PluginCenterActivity`）职责
 
-## 安装注意
+- **双清单关系**：插件中心读的是远端 `modules/index.json`（不是 PC 工作台的 `catalog.json`）。索引里每个模块包含 `id`、`name`、`version`、`type`、`description`、`author`、`manifest`、`archive`、`sha256`。
+- **多源下载**：`downloadRepoFile` 依次尝试 `raw.githubusercontent.com`、`cdn.jsdelivr.net`、`gh-proxy.com` 三个地址（各 6500ms 超时），任一成功即返回。
+- **安装校验**：校验 zip 字节数与 SHA-256；解压时规范化路径防 ZipSlip；要求包内存在 `manifest.json` 且其 `id` 与索引一致；解压到临时目录后重命名到 `getFilesDir()/plugins/<id>/`。安装/卸载完成后用缓存的 `lastRepo`、`lastModules` 立刻重绘列表，安装按钮马上变成「重新安装」。
+- **读卡与防连发**：通过反射 `UHFRManager.getInstance()`（自动打开串口连接）、`setPower(int,int)`、`tagInventoryByTimer(short)` 读取标签（兼容返回元素 `EpcId:[B` 和 `RSSI:I` 字段），每次锁定 RSSI 最强一枚后立即停盘并交给 `PrintService` 处理。
+  - `triggerHeld` 布尔锁 + `KeyEvent.getRepeatCount() == 0` 过滤确保按住扳机只触发一轮，不松手绝不重扫/重打；松手 `stopScan()` 并释放锁。
+- **测试卡片**：「模拟 / 指定耳标测试」卡片支持手动输入任意 EPC（默认 `6180000000012346`）直接走「调接口取数 → 排版 → 打印」链路，方便无耳标环境验证。也支持 `adb shell am start ... --es epc <EPC>` 传入 `epc` extra 触发。
 
-- 原版为其他签名；Android 不允许覆盖安装，需先备份/卸载旧版，卸载会清除原应用的登录与本机数据。
-- 模块首次安装默认 API 为 `http://192.168.1.7:18080/api/tag`；可在页面修改为真实业务接口。电脑演示服务可用 `python mock_api/server.py 18080` 启动，设备需经同一局域网或 `adb reverse` 访问。
-- 不要同时运行旧「RFID打印助手」或原改装 UHF-G；避免两个进程争用打印机或串口。
-- **验证状态**：修改后的 APK 已完成静态校验、ZIP 完整性、签名、DEX 类存在性和注入 JS 语法检查；当前离线测试时 ADB 未发现设备，因此尚未在手机上完成本宿主的启动、权限、GitHub 下载、UHF 与打印实机回归。此包应视为待现场验收的构建，不应宣称已完成真机端到端验证。
+## 5. 打印与接口服务（`com.weida.rfidprint`）
+
+`PrintService` 与插件中心共享同一个 `SharedPreferences` 文件 `rfidprint`：
+
+| 键 | 默认值 | 说明 |
+|---|---|---|
+| `api_url` | `http://192.168.1.7:18080/api/tag` | 取数接口地址，局域网 HTTP（`usesCleartextTraffic="true"`） |
+| `printer_mac` | `28:D4:1E:9A:B8:54` | 德佟 DT5150 蓝牙 MAC |
+| `printer_name` | `DT5150-C61191978` | 设备显示名称 |
+| `printer_type` | `DUAL` | LPAPI 机型类型 |
+
+- 排版：标签 `40mm × 60mm`，`title` 为标题（红脏/白脏标签），二维码取 `溯源二维码` 字段，正文取接口返回字段（标签类型、打印时间、客户名、耳标号、电话号码）。
+- 去重：`PrintLedger` 按日期记录已打 EPC（`resetHour` 默认 6 点分界），防止同一张耳标在流水线/盘点中重复打标。
+
+## 6. 签名与覆盖安装矩阵
+
+| 手机当前版本 | 签名证书 SHA-256 | 覆盖安装 `Nongbangshou-v0.3.2-official-Extensions.apk` 行为 |
+|---|---|---|
+| 厂商官方 v0.3.2（下载页原版） | 厂商原证书 | **签名不同**：`install -r` 报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`。需备份后先卸载再安装（私有数据清空；`/sdcard/Android/data` 外置数据建议手动备份）。 |
+| 本仓库预编译 v0.3.2 内置扩展版 | `20D92FF815E03DEF5A61473BBCF92A21E7B969765B77CA70395E5F698175E70C` | **同签名**：直接 `install -r` 原地升级，**保留登录态、已下载模块和接口配置**。 |
+| 自行用新 keystore 编译的版本 | 你的证书 | 与其他证书互不相同，同上规则。 |
+
+## 7. 构建与分片
+
+详见 [`native_host/README.md`](../native_host/README.md)。产物超 25MiB 时分片上传 `artifacts/` 并登记到 `catalog.json` / `plugin.json` 的 `parts` 字段（每片含 `file`、`size`、`sha256`），工作台 `ensure_artifact` 优先复用本地分片离线拼接，无本地分片时从远端拉取并镜像回退。

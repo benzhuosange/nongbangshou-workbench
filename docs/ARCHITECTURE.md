@@ -22,7 +22,7 @@
 {
   "schema": 1,
   "name": "农帮首安装包工作台",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repo": "benzhuosange/nongbangshou-workbench",
   "branch": "main",
   "packages": [
@@ -56,7 +56,12 @@
 - `uninstall_first`：声明不同签名时允许先卸后装。普通包默认不卸载。
 - `parts`（可选）：超过网页单文件上传上限的大 APK 可按顺序拆为多个 `artifacts/` 分片，每片声明 `file`、`size`、`sha256`。工作台逐片校验并拼接为缓存中的完整 `file`，再核对整包 `sha256` 与 `size`；安装和清单接口看到的仍是同一个完整 APK。
 
-本地开发时优先读仓库内 `catalog.json`；点击「从仓库刷新清单」后强制读取 `raw.githubusercontent.com`，失败时回退本地或上次远程缓存。下载大文件时可经配置的镜像地址回退。
+本地开发时优先读仓库内 `catalog.json`；点击「从仓库刷新清单」后强制读取远端 `catalog.json`（GitHub raw / 镜像），失败时回退本地或上次远程缓存。下载产物时优先本地文件，其次本地 `artifacts/` 分片（离线校验拼接），最后远端 `raw.githubusercontent.com` 与镜像 `gh-proxy.com` 回退。
+
+## 当前清单两套并存说明
+
+1. **PC 工作台清单 `catalog.json` + `plugins/*/plugin.json`**：面向电脑端 ADB 分发与安装 APK。当前推荐扩展 `rfid-native`（基于官网 v0.3.2 改造的单 APK 内置扩展宿主）；`rfid-print`（UHF-G + 独立打印助手）仅作早期备查。
+2. **应用内模块清单 `modules/index.json`**：面向已安装内置扩展宿主的农帮首 App，在其原生 `PluginCenterActivity` 内搜索仓库、下载 `archive` zip、校验 SHA-256 与 `manifest.json` 后安装到 `files/plugins/<id>`。模块仓库与宿主 APK 解耦，升级业务模块配置时不需要重装整个 32MB 的农帮首 APK。
 
 ## `plugin.json`
 
@@ -131,4 +136,4 @@
 
 ## 边界
 
-工作台做的是「分发、完整性校验、编排与本机 ADB 操作」。业务取数、模板和打印由独立应用负责；读卡由 UHF-G 负责。因此可以单独更新打印应用或替换第三方接口，而不必重新打包读卡器。
+工作台做的是「分发、完整性校验、编排与本机 ADB 操作」。在推荐方案（`rfid-native`）中，业务取数、模板、打印和 UHF 读卡全部内嵌在农帮首扩展宿主的 `PrintService` 内，模块配置与业务参数通过 `modules/index.json` 下发；在旧三件套备查方案中，才由独立应用负责取数打印、UHF-G 负责读卡。
