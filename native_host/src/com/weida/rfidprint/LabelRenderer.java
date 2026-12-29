@@ -22,9 +22,20 @@ public final class LabelRenderer {
         // ---- title ----
         String title = sanitize(d.title);
         if (title.length() == 0) title = "标签";
-        double titleFont = fitFont(title, usableW, 3.4, 2.0);
-        ok &= api.drawTextRegular(fitString(title, titleFont, usableW),
-                padX, 1.9, usableW, 4.9, titleFont, 1);
+        double titleFont = fitFont(title, usableW, d.titleSizeMm > 0 ? d.titleSizeMm : 3.4, 1.4);
+        String fittedTitle = fitString(title, titleFont, usableW);
+        double titleX = padX;
+        double titleW = usableW;
+        double estimatedTitleW = estimateWidthMm(fittedTitle, titleFont);
+        if (d.titleAlign == 1 && estimatedTitleW < usableW) {
+            titleX = padX + (usableW - estimatedTitleW) / 2.0;
+            titleW = estimatedTitleW;
+        } else if (d.titleAlign == 2 && estimatedTitleW < usableW) {
+            titleX = padX + usableW - estimatedTitleW;
+            titleW = estimatedTitleW;
+        }
+        ok &= api.drawTextRegular(fittedTitle,
+                titleX, 1.9, titleW, 4.9, titleFont, d.titleBold ? 1 : 0);
         ok &= api.drawLine(padX, 7.6, w - padX, 7.6, 0.25);
 
         // ---- footer: optional time / serial / EPC ----
@@ -46,8 +57,9 @@ public final class LabelRenderer {
         ok &= api.drawLine(padX, dividerBottom, w - padX, dividerBottom, 0.2);
 
         // ---- middle: text rows with the QR inserted at d.qrAfterRow ----
-        double contentTop = 8.6;
+        double contentTop = Math.max(8.2, 8.6 + d.contentOffsetYmm);
         double contentBottom = dividerBottom - 0.8;
+        if (contentBottom <= contentTop + 4) contentBottom = contentTop + 4;
         int limit = Math.min(4, d.fields.size());
         int count = 0;
         for (int i = 0; i < limit; i++) {
@@ -60,7 +72,8 @@ public final class LabelRenderer {
         boolean wantQr = d.showQr && qrText.length() > 0;
         double qrSize = 0;
         if (wantQr) {
-            qrSize = Math.min(18.0, Math.min(w - 2 * padX - 1.0, avail * 0.42));
+            double wantedQr = d.qrSizeMm > 0 ? d.qrSizeMm : 18.0;
+            qrSize = Math.min(wantedQr, Math.min(w - 2 * padX - 1.0, avail * 0.62));
             if (qrSize < 5.5) {
                 qrSize = 0;
                 wantQr = false;
@@ -95,21 +108,22 @@ public final class LabelRenderer {
             y += rowPitch;
             rowIdx++;
             double rowH = Math.min(5.2, Math.max(1.3, rowPitch - 0.45));
-            double valueFont = Math.min(3.4, Math.max(1.25, rowH * 0.68));
+            double configuredText = d.textSizeMm > 0 ? d.textSizeMm : 3.4;
+            double valueFont = Math.min(configuredText, Math.max(1.25, rowH * 0.68));
             double boxH = Math.min(Math.max(1.0, rowPitch - 0.1), Math.max(rowH, valueFont * 1.45));
 
             if (label.length() > 0) {
                 double labelFont = fitFont(label, labelCol - 0.4, 2.0, 1.15);
                 ok &= api.drawTextRegular(fitString(label, labelFont, labelCol - 0.4),
-                        padX, rowY, labelCol - 0.2, boxH, labelFont, 0);
+                        padX, rowY, labelCol - 0.2, boxH, labelFont, d.textBold ? 1 : 0);
 
                 valueFont = fitFont(value, valueW, valueFont, 1.25);
                 ok &= api.drawTextRegular(fitString(value, valueFont, valueW),
-                        valueX, rowY, valueW, boxH, valueFont, 1);
+                        valueX, rowY, valueW, boxH, valueFont, d.textBold ? 1 : 0);
             } else {
                 valueFont = fitFont(value, usableW, valueFont, 1.25);
                 ok &= api.drawTextRegular(fitString(value, valueFont, usableW),
-                        padX, rowY, usableW, boxH, valueFont, 1);
+                        padX, rowY, usableW, boxH, valueFont, d.textBold ? 1 : 0);
             }
         }
         if (wantQr && rowIdx == split) {
