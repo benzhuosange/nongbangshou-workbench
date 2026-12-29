@@ -1,18 +1,19 @@
 {
   "schema": 1,
   "repo": "benzhuosange/nongbangshou-workbench",
+  "branch": "main",
   "updated": "2026-12-29",
   "modules": [
     {
       "id": "rfid-ear-tag-print",
       "name": "RFID 耳标取号打印",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "rfid-print",
-      "description": "读取耳标 EPC → 查询第三方接口 → 组版红脏/白脏标签 → 德佟 DT5150 蓝牙打印。安装后从扩展插件页使用屏幕按钮或手持机扳机。",
+      "description": "读取耳标 EPC（按住扳机单枚、松手即停）→ 查询第三方接口 → 组版红脏/白脏标签 → 德佟 DT5150 蓝牙打印。支持屏幕输入耳标号测试与防连打锁。",
       "author": "benzhuosange",
       "manifest": "modules/rfid-ear-tag-print/manifest.json",
-      "archive": "modules/rfid-ear-tag-print/rfid-ear-tag-print-v1.0.0.zip",
-      "sha256": "0d1488c7c1c2f918b9e9a466937e94cd9df20773c638cbb2e3297ae876656d9f"
+      "archive": "modules/rfid-ear-tag-print/rfid-ear-tag-print-v1.0.1.zip",
+      "sha256": "1165cfeae1b41f0e137b61859591aeca5df8baca6d813f112fff8933d5a6c878"
     }
   ]
 }
