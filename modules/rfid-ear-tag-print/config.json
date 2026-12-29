@@ -1,0 +1,8 @@
+{
+  "title": "{标签类型}标签",
+  "qrField": "溯源二维码",
+  "fields": ["打印时间", "客户名", "耳标号", "电话号码"],
+  "autoPrintFirstCapturedTag": true,
+  "deduplicateEpcDaily": true,
+  "resetHour": 6
+}
