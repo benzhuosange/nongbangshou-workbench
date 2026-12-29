@@ -60,6 +60,8 @@ public class PrintService extends Service {
     private static final List<IDzPrinter.PrinterAddress> discovered = new ArrayList<IDzPrinter.PrinterAddress>();
 
     private static volatile boolean pendingScan = false;
+    private static LabelData pendingPrintLabel;
+    private static int pendingPrintCopies = 1;
 
     public static void ensureStarted(Context context) {
         if (context == null) return;
@@ -110,6 +112,41 @@ public class PrintService extends Service {
         }
     }
 
+    /** Publish API data without printing, so the operator can edit it first. */
+    public static void publishFetchedLabel(Context context, LabelData raw) {
+        if (context == null || raw == null) return;
+        Context app = context.getApplicationContext();
+        ensureStarted(app);
+        LabelData saved = raw.copy();
+        synchronized (HIST_LOCK) {
+            recentEpc = saved.epc;
+            lastRawLabel = saved.copy();
+            fieldsText = formatFields(LabelTemplate.apply(app, saved));
+            resultStatus = "取数成功，可编辑内容后确认打印";
+            resultLevel = 1;
+        }
+        PrintLedger.saveLastRaw(app, saved);
+        PrintService s = instance;
+        if (s != null) s.notifyUi();
+    }
+
+    /** Print the edited in-memory label on the service worker, 1..20 copies. */
+    public static void requestPrintLabel(Context context, LabelData label, int copies) {
+        if (context == null || label == null) return;
+        Context app = context.getApplicationContext();
+        ensureStarted(app);
+        synchronized (HIST_LOCK) {
+            pendingPrintLabel = label.copy();
+            pendingPrintCopies = Math.max(1, Math.min(20, copies));
+            resultStatus = "标签已提交，等待打印服务…";
+            resultLevel = 1;
+        }
+        PrintService s = instance;
+        if (s != null && s.worker != null) {
+            s.worker.post(new Runnable() { @Override public void run() { s.drainPendingPrint(); } });
+        }
+    }
+
     public static void notifyConfigChanged(Context context) {
         PrintService s = instance;
         if (s != null && s.worker != null) {
@@ -134,7 +171,7 @@ public class PrintService extends Service {
     }
 
     public static LabelData getRawLabelForEditing() {
-        synchronized (HIST_LOCK) { return lastRawLabel; }
+        synchronized (HIST_LOCK) { return lastRawLabel == null ? null : lastRawLabel.copy(); }
     }
 
     /** Distinct EPCs auto-printed since the most recent local 06:00 rollover. */
@@ -232,6 +269,7 @@ public class PrintService extends Service {
                     pendingScan = false;
                     startDiscoveryInternal();
                 }
+                drainPendingPrint();
             }
         });
         scheduleDailyReset();
@@ -739,14 +777,61 @@ public class PrintService extends Service {
         }
     }
 
+    /** Runs on worker: print data edited in RfidPrintActivity, without another API request. */
+    private void drainPendingPrint() {
+        LabelData data;
+        int copies;
+        synchronized (HIST_LOCK) {
+            if (pendingPrintLabel == null) return;
+            data = pendingPrintLabel;
+            copies = pendingPrintCopies;
+            pendingPrintLabel = null;
+            pendingPrintCopies = 1;
+        }
+        synchronized (queueLock) {
+            if (processing) {
+                setResult("上一张仍在处理，请完成后重新点击打印", 3);
+                return;
+            }
+            processing = true;
+        }
+        data.serialNo = serial + 1;
+        final LabelData raw = data.copy();
+        synchronized (HIST_LOCK) {
+            lastRawLabel = raw.copy();
+            recentEpc = raw.epc;
+            fieldsText = formatFields(data);
+            addLogLocked("确认打印编辑后的标签：" + shortEpc(raw.epc) + "，份数 " + copies);
+        }
+        PrintLedger.saveLastRaw(this, raw);
+        PrintOutcome out = printLabel(data, copies);
+        if (out.ok) {
+            int todayCount = PrintLedger.markPrinted(this, raw);
+            synchronized (HIST_LOCK) {
+                serial = Math.max(serial, data.serialNo);
+                addLogLocked("打印完成 #" + data.serialNo + "（" + copies + " 份，今日 "
+                        + todayCount + " 枚不同标签）");
+            }
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("serial", serial).apply();
+            finishCurrentAndContinue(false, "打印完成（序号 #" + data.serialNo + "，" + copies + " 份）", 2);
+        } else {
+            synchronized (HIST_LOCK) { addLogLocked(out.error); }
+            finishCurrentAndContinue(false, out.error, 3);
+        }
+    }
+
     // ------------------------------------------------------------ printing
     private PrintOutcome printLabel(LabelData data) {
+        return printLabel(data, 1);
+    }
+
+    private PrintOutcome printLabel(LabelData data, int copies) {
         if (api == null || !lpapiReady || !printerConnected) {
             return new PrintOutcome(false, "打印失败：打印机未连接");
         }
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
-        double w = parseNum(p.getString("label_width", "40"), 40);
-        double h = parseNum(p.getString("label_height", "60"), 60);
+        double w = data.paperWidthMm > 0 ? data.paperWidthMm : parseNum(p.getString("label_width", "40"), 40);
+        double h = data.paperHeightMm > 0 ? data.paperHeightMm : parseNum(p.getString("label_height", "60"), 60);
         if (w < 10 || w > 120 || h < 10 || h > 300) {
             return new PrintOutcome(false, "打印失败：标签尺寸设置无效");
         }
@@ -770,7 +855,7 @@ public class PrintService extends Service {
             boolean drawn = LabelRenderer.draw(api, data, w, h);
             if (!drawn) return new PrintOutcome(false, "打印失败：标签内容绘制失败");
 
-            boolean committed = api.commitJobWithParam(buildPrintParams());
+            boolean committed = api.commitJobWithParam(buildPrintParams(copies));
             if (!committed) return new PrintOutcome(false, "打印失败：提交打印任务失败");
         } catch (Throwable t) {
             if (jobStarted) {
@@ -800,9 +885,9 @@ public class PrintService extends Service {
         }
     }
 
-    private static Bundle buildPrintParams() {
+    private static Bundle buildPrintParams(int copies) {
         Bundle b = new Bundle();
-        b.putInt(LPAPI.PrintParamName.PRINT_COPIES, 1);
+        b.putInt(LPAPI.PrintParamName.PRINT_COPIES, Math.max(1, Math.min(20, copies)));
         b.putInt(LPAPI.PrintParamName.PRINT_DENSITY, -1);
         b.putInt(LPAPI.PrintParamName.PRINT_SPEED, -1);
         b.putInt(LPAPI.PrintParamName.GAP_TYPE, -1);
