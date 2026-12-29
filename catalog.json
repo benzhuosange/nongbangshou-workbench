@@ -15,7 +15,19 @@
       "description": "仓库留存的原版农帮首手持机安装包。保持原包名、原签名与原功能，可作为独立基线部署。",
       "file": "artifacts/nongbangshou-v0.3.1-original.apk",
       "size": 31963254,
-      "sha256": "D5FF645D3AABBCAF6F7515D23C12C90D5D1FB71F216816BF46CF627009715C42"
+      "sha256": "D5FF645D3AABBCAF6F7515D23C12C90D5D1FB71F216816BF46CF627009715C42",
+      "parts": [
+        {
+          "file": "artifacts/nongbangshou-v0.3.1-original.apk.part001",
+          "size": 15981627,
+          "sha256": "A739421B6802FBFC4569DE82FADEF1095BC139CDA91523D298B33CEA64BA858B"
+        },
+        {
+          "file": "artifacts/nongbangshou-v0.3.1-original.apk.part002",
+          "size": 15981627,
+          "sha256": "3124827E5CBC35518BF82DA3CA735649AFE05D0C8E46B8578C9D65366A5078C8"
+        }
+      ]
     },
     {
       "id": "rfid-print-assistant",
