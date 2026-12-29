@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "rfid-print",
+  "name": "RFID 耳标取号打印扩展",
+  "version": "1.3.1",
+  "hostMinVersion": "1.0.0",
+  "description": "给安装包工作台增加一套可部署的 RFID 打印链路：UHF-G 在后台读耳标，打印助手按 EPC 向第三方接口取字段，再排版驱动德佟 DT5150 出纸。",
+  "artifacts": [
+    {
+      "id": "rfid-print-assistant",
+      "name": "RFID 打印助手",
+      "package": "com.weida.rfidprint",
+      "version": "1.3.1",
+      "file": "artifacts/RFIDPrint-v1.3.1.apk",
+      "sha256": "1DFE21611FB6824BE16FDA140629989904E0418C00DED09DB8E4CBB5470812EB",
+      "uninstall_first": false,
+      "launch": true
+    },
+    {
+      "id": "uhf-g-bridge",
+      "name": "UHF-G 后台桥接版",
+      "package": "com.pda.uhf_g",
+      "version": "3.6-bridge-rssi",
+      "file": "artifacts/UHF-G-patched-print-bridge.apk",
+      "sha256": "CFDF205E2611BCB2294C34D24B9EC1AD23444C1BBE2F7C15723D01D22D825616",
+      "uninstall_first": true,
+      "launch": false
+    }
+  ],
+  "services": [
+    {
+      "type": "mock-api",
+      "script": "mock_api/server.py",
+      "port": 18080,
+      "health": "GET /health",
+      "endpoint": "POST /api/tag",
+      "adb_reverse": true,
+      "note": "仅用于联调；正式接口上线后不需要启动本服务。"
+    }
+  ],
+  "workflow": [
+    "启动模拟第三方接口（可选）",
+    "安装 RFID 打印助手",
+    "覆盖安装或替换 UHF-G 桥接版",
+    "adb reverse tcp:18080 tcp:18080（可选，仅默认本机接口需要）",
+    "打开 RFID 打印助手并连接 DT5150 蓝牙打印机"
+  ],
+  "notes": [
+    "改装 UHF-G 使用自有测试签名；首次安装与原厂不同签名，需先卸载原厂版，应用本地数据会清空。",
+    "打印机被『微打』占用 BLE 时打印助手搜不到它；使用本扩展请先强制停止微打。",
+    "App 默认接口为 http://127.0.0.1:18080/api/tag，可经 USB adb reverse 访问电脑，或在 App 设置改成电脑局域网 IP。"
+  ]
+}
