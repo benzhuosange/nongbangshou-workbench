@@ -109,7 +109,7 @@ function renderCatalog() {
         ${installed ? `<button class="btn secondary small btn-launch" data-pkg="${esc(p.package)}">打开</button><button class="btn danger small btn-uninstall" data-pkg="${esc(p.package)}">卸载</button>` : ""}
         <span class="state ${installed ? "yes" : ""}">${installed ? "设备已安装" : "设备未安装"}</span>
       </div>
-      ${needsReplace ? '<label class="meta"><input type="checkbox" class="allow-replace"> 允许卸载旧签名版本后安装（本地盘点数据会清空）</label>' : ""}
+      ${needsReplace ? '<label class="meta"><input type="checkbox" class="allow-replace"> 允许卸载旧签名版本后安装（仅当与设备现有版本签名不同才需卸载，App 私有数据会清空；同签名则直接覆盖）</label>' : ""}
     </article>`;
   }).join("") || '<div class="card meta">清单里还没有安装包。</div>';
   document.querySelectorAll(".btn-install").forEach(b => b.onclick = () => busyButton(b, async () => {
@@ -141,7 +141,7 @@ async function renderPlugins() {
       <div class="options">
         <label><input type="checkbox" class="opt-mock" checked> 同时启动本机模拟第三方接口（端口 18080）</label>
         <label><input type="checkbox" class="opt-reverse" checked> 建立 USB 反向代理（App 默认 127.0.0.1 接口可直接取数）</label>
-        ${art.some(a => a.uninstall_first) ? '<label><input type="checkbox" class="opt-replace"> 允许替换旧签名应用（首次会卸载原厂 UHF-G，本地盘点记录清空；后续安装保留数据）</label>' : ""}
+        ${art.some(a => a.uninstall_first) ? '<label><input type="checkbox" class="opt-replace"> 允许替换旧签名应用（仅当设备现有版本签名不同才卸载重装，其私有数据会清空；同签名直接覆盖保留数据）</label>' : ""}
       </div>
       <button class="btn primary btn-deploy" data-busy="正在部署，请勿断开 USB…">一键部署到当前设备</button>`}
     </article>`);
