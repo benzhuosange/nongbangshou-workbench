@@ -5,6 +5,10 @@
 
 当前公开仓库：<https://github.com/benzhuosange/nongbangshou-workbench>
 
+## 新版：农帮首内置扩展宿主
+
+仓库现在同时包含原生宿主源码、可安装模块和改造构建。安装 `Nongbangshou-Extensions-v0.3.1.apk` 后，原版农帮首主界面出现「扩展插件」按钮；进入后可搜索本仓库并安装 `RFID 耳标取号打印` 模块，再由屏幕按钮或扳机扫描耳标、取数并驱动 DT5150 打印。模块索引见 [`modules/index.json`](modules/index.json)，架构、签名与当前真机验收状态见 [`docs/NATIVE_HOST.md`](docs/NATIVE_HOST.md)。下方工作台与独立打印助手保留为开发和回归工具。
+
 ## 能做什么
 
 - **安装包仓库**：集中列出原版基线、扩展应用及其版本、包名、大小和 SHA-256。
