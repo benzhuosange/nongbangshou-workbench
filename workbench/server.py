@@ -27,7 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 WEB = HERE / "web"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEFAULT_CONFIG = {
     "repo": "benzhuosange/nongbangshou-workbench",
     "branch": "main",
@@ -447,7 +447,7 @@ def deploy_plugin(plugin_id: str, serial: str, options: dict) -> dict:
     manifest = json.loads(read_repo_text(summary["manifest"]))
     artifacts = manifest.get("artifacts", [])
     if any(a.get("uninstall_first") for a in artifacts) and not options.get("allow_replace"):
-        raise WorkbenchError("该扩展可能替换设备上已安装的 UHF-G。请勾选「允许替换旧签名应用」后再部署。")
+        raise WorkbenchError("该扩展包含可能需要卸载重装的安装包（如旧签名冲突）。若是首次从厂商原签名覆盖，请先确认已备份数据并勾选「允许替换旧签名应用」；若设备已是同签名扩展版，安装器会先尝试直接覆盖保留数据。请勾选后再部署。")
     if not serial:
         raise WorkbenchError("请先选择一台在线设备。")
     devices = list_devices()
