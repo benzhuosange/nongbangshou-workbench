@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "name": "农帮首安装包工作台",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "repo": "benzhuosange/nongbangshou-workbench",
   "branch": "main",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "packages": [
     {
       "id": "nongbangshou-base",
@@ -12,7 +12,7 @@
       "category": "baseline",
       "package": "an.amorcloud.slaughter",
       "version": "0.3.2",
-      "description": "2026-12-29 官网发布页最新原版（versionCode 32，__UNI__E7709CF_1229140334.apk），保留厂商原签名与原功能。工作台会自动拼接两个8MB 8MB 分片并校验整包 SHA-256。注意：厂商签名与内置扩展版签名不同，不能直接互相覆盖。",
+      "description": "官网最新原版，保留厂商签名与包名 an.amorcloud.slaughter；与“农帮首扩展”独立并存，安装任一应用都不会覆盖另一个。",
       "file": "artifacts/nongbangshou-v0.3.2-official-original.apk",
       "size": 31963254,
       "sha256": "FFC312619E1498258A7C665E01101E59F172E9225C90803FF044222B99A042BA",
@@ -37,44 +37,47 @@
           "size": 7963254,
           "sha256": "A601A6AF2E9AA46AA135D23D61A6EB867BCEE14527D1E6D2DC0FC4601E826B04"
         }
-      ]
+      ],
+      "uninstall_first": false
     },
     {
       "id": "nongbangshou-extensions",
-      "name": "农帮首 v0.3.2 内置扩展版（推荐）",
+      "name": "农帮首扩展 v0.3.2（独立安装 · 推荐）",
       "category": "extension",
-      "package": "an.amorcloud.slaughter",
-      "version": "0.3.2-official-native-host",
-      "description": "基于官网最新 v0.3.2 母包外科改造：原业务字节级不变，主界面原生叠层「扩展插件」入口，支持仓库搜索、在线安装模块、按住扳机单枚读取（防连发）、指定耳标号测试和 DT5150 蓝牙打印。",
-      "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk",
-      "size": 32454832,
-      "sha256": "A2C1B4F851D5CB283424BA84475A7A9B03AA9A4681330D65CA74B6D7D8332E82",
-      "uninstall_first": true,
+      "package": "an.amorcloud.slaughter.ext",
+      "version": "0.3.2-ext2",
+      "description": "与官方农帮首并存，不卸载、不覆盖官方包。官方业务保留；工作台新增同风格“扩展插件”模块，支持取数后编辑标题/4行字段/二维码、实时预览、确认打印、份数、补打和多套标签模板。",
+      "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk",
+      "size": 32508080,
+      "sha256": "3D15580E3E27D8DB8D9D575363146E791C85331023C392473391A0F865B69F5E",
+      "uninstall_first": false,
+      "dual_install": true,
+      "coexists_with": "an.amorcloud.slaughter",
       "parts": [
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part001",
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part001",
           "size": 8000000,
           "sha256": "3902C64009A932D51C92A66F78AE29CBC33BF9714D9B0980DDCCA97D18504D11"
         },
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part002",
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part002",
           "size": 8000000,
           "sha256": "93CC77EECFF062609FC9E85BB344A2B22A34DB0B2029E3FF9B6CEF265287E79A"
         },
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part003",
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part003",
           "size": 8000000,
           "sha256": "A9385D15949837EC7CEF58BF093FE382B6DA5A2C38D9E15FDCF8C95DAC5D2C29"
         },
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part004",
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part004",
           "size": 8000000,
-          "sha256": "5C318D285815DA1288648636BD03625020592A35D6770707D9FA8EC38F63953F"
+          "sha256": "BFE9375401F82CA1051B44DAAF1AB60005B70A18C71CCAADA0CE9A1F92352805"
         },
         {
-          "file": "artifacts/Nongbangshou-v0.3.2-official-Extensions.apk.part005",
-          "size": 454832,
-          "sha256": "D26222ECDBC9D75CCE5688A7F4A93F317ACDCAAD0C04F1413BEDEAA72DD74178"
+          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part005",
+          "size": 508080,
+          "sha256": "7E3D13059C002DF5BB72525209299429F06D3AC63CB41CA688CC6C7CB6BA0730"
         }
       ]
     },
@@ -129,12 +132,12 @@
   "plugins": [
     {
       "id": "rfid-native",
-      "name": "农帮首内置扩展插件（单 APK · 推荐）",
-      "version": "1.0.1",
+      "name": "农帮首扩展（双开版 · RFID 耳标打印）",
+      "version": "1.1.0",
       "manifest": "plugins/rfid-native/plugin.json",
-      "description": "只装一个基于官网 v0.3.2 改造的农帮首 APK，主界面点「扩展插件」在线搜索仓库、安装耳标打印模块并扫码打印。",
+      "description": "安装独立包名 an.amorcloud.slaughter.ext，与官方农帮首同时保留；工作台模块入口进入取数、编辑、预览、打印与模板管理。",
       "installs": [
-        "an.amorcloud.slaughter"
+        "an.amorcloud.slaughter.ext"
       ],
       "service": "mock-api"
     },
