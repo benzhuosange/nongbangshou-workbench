@@ -7,7 +7,9 @@
     "耳标号",
     "电话号码"
   ],
-  "autoPrintFirstCapturedTag": true,
+  "autoPrintFirstCapturedTag": false,
+  "manualPreviewBeforePrint": true,
+  "supportsTemplateEditor": true,
   "deduplicateEpcDaily": true,
   "resetHour": 6
 }
