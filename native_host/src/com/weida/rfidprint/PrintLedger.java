@@ -193,6 +193,15 @@ public final class PrintLedger {
         o.put("showTime", d.showTime);
         o.put("showEpc", d.showEpc);
         o.put("qrAfterRow", d.qrAfterRow);
+        o.put("paperWidthMm", d.paperWidthMm);
+        o.put("paperHeightMm", d.paperHeightMm);
+        o.put("titleSizeMm", d.titleSizeMm);
+        o.put("textSizeMm", d.textSizeMm);
+        o.put("qrSizeMm", d.qrSizeMm);
+        o.put("contentOffsetYmm", d.contentOffsetYmm);
+        o.put("titleBold", d.titleBold);
+        o.put("textBold", d.textBold);
+        o.put("titleAlign", d.titleAlign);
         JSONArray arr = new JSONArray();
         for (String[] f : d.fields) {
             JSONObject j = new JSONObject();
@@ -217,6 +226,15 @@ public final class PrintLedger {
             d.showTime = o.optBoolean("showTime", true);
             d.showEpc = o.optBoolean("showEpc", true);
             d.qrAfterRow = Math.max(0, Math.min(LabelTemplate.MAX_ROWS, o.optInt("qrAfterRow", 0)));
+            d.paperWidthMm = o.optDouble("paperWidthMm", 0);
+            d.paperHeightMm = o.optDouble("paperHeightMm", 0);
+            d.titleSizeMm = o.optDouble("titleSizeMm", 0);
+            d.textSizeMm = o.optDouble("textSizeMm", 0);
+            d.qrSizeMm = o.optDouble("qrSizeMm", 18);
+            d.contentOffsetYmm = o.optDouble("contentOffsetYmm", 0);
+            d.titleBold = o.optBoolean("titleBold", true);
+            d.textBold = o.optBoolean("textBold", false);
+            d.titleAlign = o.optInt("titleAlign", 1);
             JSONArray arr = o.optJSONArray("fields");
             if (arr != null) {
                 for (int i = 0; i < arr.length(); i++) {
