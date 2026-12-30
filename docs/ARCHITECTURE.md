@@ -54,9 +54,9 @@
 - `file`：必须位于 `artifacts/`，不允许 `..` 路径穿越。
 - `sha256`：下载后或使用本地文件前强制校验。
 - `uninstall_first`：声明不同签名时允许先卸后装。普通包默认不卸载。
-- `parts`（可选）：超过网页单文件上传上限的大 APK 可按顺序拆为多个 `artifacts/` 分片，每片声明 `file`、`size`、`sha256`。工作台逐片校验并拼接为缓存中的完整 `file`，再核对整包 `sha256` 与 `size`；安装和清单接口看到的仍是同一个完整 APK。
+- `parts`（旧版可选兼容字段）：早期网页上传版本可把 APK 拆为多个分片。当前仓库使用 Git 直接发布完整 APK，catalog/plugin 不再填写此字段；工作台保留旧清单的逐片校验和拼接能力以便读取历史缓存。
 
-本地开发时优先读仓库内 `catalog.json`；点击「从仓库刷新清单」后强制读取远端 `catalog.json`（GitHub raw / 镜像），失败时回退本地或上次远程缓存。下载产物时优先本地文件，其次本地 `artifacts/` 分片（离线校验拼接），最后远端 `raw.githubusercontent.com` 与镜像 `gh-proxy.com` 回退。
+本地开发时优先读仓库内 `catalog.json`；点击「从仓库刷新清单」后强制读取远端 `catalog.json`（GitHub raw / 镜像），失败时回退本地或上次远程缓存。当前产物优先使用本地完整文件，否则直接下载完整 APK；仅旧清单会进入本地/远端分片兼容路径。远端下载使用 `raw.githubusercontent.com` 与镜像 `gh-proxy.com` 回退。
 
 ## 当前清单两套并存说明
 

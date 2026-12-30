@@ -21,6 +21,11 @@
 
 ### 手持机直接安装
 
+完整安装包可直接下载：
+- [农帮首扩展 v0.3.2（推荐）](artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk)
+- [农帮首官方 v0.3.2 原版](artifacts/nongbangshou-v0.3.2-official-original.apk)
+- [农帮首 v0.3.1 历史原版](artifacts/nongbangshou-v0.3.1-original.apk)
+
 1. 保留官方“农帮首”，安装“农帮首扩展”APK；不要卸载官方包。
 2. 首次打开扩展版，允许定位、存储和附近蓝牙设备权限。
 3. 登录扩展版自己的农帮首账号，进入工作台。
@@ -47,15 +52,14 @@
 
 默认接口 `http://192.168.1.7:18080/api/tag` 是局域网演示服务。手机与电脑同一 Wi-Fi 时可直接访问，不依赖 USB 隧道；电脑 IP 不同时必须修改。生产使用请替换为自己的接口。
 
-## 网络与分片
+## 完整 APK 与网络
 
-GitHub 网页限制单文件 25 MiB，APK 以 8,000,000 字节分片保存。工作台会：
-- 优先使用本地完整 APK；
-- 其次校验并离线拼接本地分片；
-- 本地没有时从 GitHub raw 下载，失败回退 `https://gh-proxy.com/`；
-- 每片及拼接后的整包都校验大小和 SHA-256，缓存后复用。
+仓库通过 Git 直接保存完整 APK，不再发布 `.part` 分片。工作台会：
+- 优先校验并使用本地完整 APK；
+- 本地没有时直接下载完整文件，并保留 `https://gh-proxy.com/` 镜像回退；
+- 校验整包大小和 SHA-256，缓存后复用。
 
-应用内模块下载依次尝试 `raw.githubusercontent.com`、`cdn.jsdelivr.net`、`gh-proxy.com`。完整分片表见 [artifacts/README.md](artifacts/README.md)。
+三个大 APK 均约 32 MB，低于 GitHub Git 单文件 100 MB 上限，不需要 Git LFS。应用内模块下载依次尝试 `raw.githubusercontent.com`、`cdn.jsdelivr.net`、`gh-proxy.com`。完整文件表见 [artifacts/README.md](artifacts/README.md)。工作台仍兼容旧分片清单，但当前 catalog 不再使用。
 
 ## 外科改造范围
 
@@ -74,7 +78,7 @@ catalog.json                       PC 工作台安装包与插件总目录
 workbench/                         Python 零依赖本地工作台
 plugins/rfid-native/               双开扩展 APK 部署清单
 modules/                           应用内模块索引、manifest、配置和 zip
-artifacts/                         官方包、双开包及 8 MB 分片
+artifacts/                         完整官方包、历史包、双开包及旧工具
 source/                            可审阅源码压缩包（不含密钥和 OEM 私有库）
 mock_api/                          局域网模拟接口
 native_host/README.md              构建环境变量与复现说明

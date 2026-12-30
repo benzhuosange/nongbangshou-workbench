@@ -2,7 +2,7 @@
 
 当前版本 1.1.0，安装一个 APK：
 
-- 文件：`artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk`（仓库内以 5 个分片保存）。
+- 文件：`artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk`（仓库内直接保存完整 APK）。
 - 包名：`an.amorcloud.slaughter.ext`。
 - 启动器：`农帮首扩展`。
 - 版本：`0.3.2-ext2` / versionCode 2。
@@ -19,4 +19,4 @@
 3. 设置接口与 DT5150；手工输入 EPC 或按住扳机扫描。
 4. 编辑字段、实时预览、确认打印。断网时自动使用离线模板，并明确提示。
 
-`mock-api` 是可选局域网演示服务，不是生产接口。工作台分片离线和镜像策略见根 README。
+`mock-api` 是可选局域网演示服务，不是生产接口。工作台完整 APK 离线和镜像策略见根 README。

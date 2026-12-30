@@ -70,6 +70,6 @@
 | 本仓库预编译 v0.3.2 内置扩展版 | `20D92FF815E03DEF5A61473BBCF92A21E7B969765B77CA70395E5F698175E70C` | **同签名**：直接 `install -r` 原地升级，**保留登录态、已下载模块和接口配置**。 |
 | 自行用新 keystore 编译的版本 | 你的证书 | 与其他证书互不相同，同上规则。 |
 
-## 7. 构建与分片
+## 7. 构建与完整 APK 发布
 
-详见 [`native_host/README.md`](../native_host/README.md)。产物超 25MiB 时分片上传 `artifacts/` 并登记到 `catalog.json` / `plugin.json` 的 `parts` 字段（每片含 `file`、`size`、`sha256`），工作台 `ensure_artifact` 优先复用本地分片离线拼接，无本地分片时从远端拉取并镜像回退。
+详见 [`native_host/README.md`](../native_host/README.md)。完整 APK 通过 Git 上传到 `artifacts/`，在 `catalog.json` / `plugin.json` 中登记 `file`、`size`、`sha256`，不再填写 `parts`。工作台 `ensure_artifact` 优先复用本地完整文件，无本地文件时直接下载完整 APK 并保留镜像回退。

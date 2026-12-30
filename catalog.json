@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "农帮首安装包工作台",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "repo": "benzhuosange/nongbangshou-workbench",
   "branch": "main",
   "updated": "2026-12-30",
@@ -16,28 +16,6 @@
       "file": "artifacts/nongbangshou-v0.3.2-official-original.apk",
       "size": 31963254,
       "sha256": "FFC312619E1498258A7C665E01101E59F172E9225C90803FF044222B99A042BA",
-      "parts": [
-        {
-          "file": "artifacts/nongbangshou-v0.3.2-official-original.apk.part001",
-          "size": 8000000,
-          "sha256": "D7AA16AF91CAC891C66EB5B94937FAB6F94EC4475E497D6E422CC38B4104C357"
-        },
-        {
-          "file": "artifacts/nongbangshou-v0.3.2-official-original.apk.part002",
-          "size": 8000000,
-          "sha256": "AE53FAD72F3DB32409E0ADBF18DAB00213D5AE350C91790A14C3D036AF6DEB51"
-        },
-        {
-          "file": "artifacts/nongbangshou-v0.3.2-official-original.apk.part003",
-          "size": 8000000,
-          "sha256": "2D976B9E81242EC3B62AFE1011A05CFCEC3DCBE7CDD53B32149B142ACD406D87"
-        },
-        {
-          "file": "artifacts/nongbangshou-v0.3.2-official-original.apk.part004",
-          "size": 7963254,
-          "sha256": "A601A6AF2E9AA46AA135D23D61A6EB867BCEE14527D1E6D2DC0FC4601E826B04"
-        }
-      ],
       "uninstall_first": false
     },
     {
@@ -52,34 +30,7 @@
       "sha256": "3D15580E3E27D8DB8D9D575363146E791C85331023C392473391A0F865B69F5E",
       "uninstall_first": false,
       "dual_install": true,
-      "coexists_with": "an.amorcloud.slaughter",
-      "parts": [
-        {
-          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part001",
-          "size": 8000000,
-          "sha256": "3902C64009A932D51C92A66F78AE29CBC33BF9714D9B0980DDCCA97D18504D11"
-        },
-        {
-          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part002",
-          "size": 8000000,
-          "sha256": "93CC77EECFF062609FC9E85BB344A2B22A34DB0B2029E3FF9B6CEF265287E79A"
-        },
-        {
-          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part003",
-          "size": 8000000,
-          "sha256": "A9385D15949837EC7CEF58BF093FE382B6DA5A2C38D9E15FDCF8C95DAC5D2C29"
-        },
-        {
-          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part004",
-          "size": 8000000,
-          "sha256": "BFE9375401F82CA1051B44DAAF1AB60005B70A18C71CCAADA0CE9A1F92352805"
-        },
-        {
-          "file": "artifacts/Nongbangshou-v0.3.2-Dual-Extensions.apk.part005",
-          "size": 508080,
-          "sha256": "7E3D13059C002DF5BB72525209299429F06D3AC63CB41CA688CC6C7CB6BA0730"
-        }
-      ]
+      "coexists_with": "an.amorcloud.slaughter"
     },
     {
       "id": "nongbangshou-base-v031",
@@ -90,19 +41,7 @@
       "description": "早期仓库留存的 v0.3.1 原版基线（仅备查回归，正式改造以 v0.3.2 官网最新版为准）。",
       "file": "artifacts/nongbangshou-v0.3.1-original.apk",
       "size": 31963254,
-      "sha256": "D5FF645D3AABBCAF6F7515D23C12C90D5D1FB71F216816BF46CF627009715C42",
-      "parts": [
-        {
-          "file": "artifacts/nongbangshou-v0.3.1-original.apk.part001",
-          "size": 15981627,
-          "sha256": "A739421B6802FBFC4569DE82FADEF1095BC139CDA91523D298B33CEA64BA858B"
-        },
-        {
-          "file": "artifacts/nongbangshou-v0.3.1-original.apk.part002",
-          "size": 15981627,
-          "sha256": "3124827E5CBC35518BF82DA3CA735649AFE05D0C8E46B8578C9D65366A5078C8"
-        }
-      ]
+      "sha256": "D5FF645D3AABBCAF6F7515D23C12C90D5D1FB71F216816BF46CF627009715C42"
     },
     {
       "id": "rfid-print-assistant",
@@ -153,5 +92,6 @@
       ],
       "service": "mock-api"
     }
-  ]
+  ],
+  "artifact_distribution": "full-apk"
 }

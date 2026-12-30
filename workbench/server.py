@@ -290,8 +290,8 @@ def ensure_artifact(entry: dict) -> Path:
         return cached
     parts = entry.get("parts") or []
     if parts:
-        # 浏览器上传单文件有 25 MB 上限，大 APK 在仓库中分成若干片。
-        # 每片先独立校验，再顺序拼接到缓存里的完整 APK；完整文件仍按清单总 SHA-256 校验。
+        # 兼容早期浏览器上传的分片清单；当前仓库通过 Git 直接发布完整 APK。
+        # 旧清单每片先独立校验，再顺序拼接；新清单走下方完整文件下载路径。
         assembled = cached.with_suffix(cached.suffix + ".assembled")
         try:
             with assembled.open("wb") as out:
